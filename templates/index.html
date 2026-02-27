@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Métodos Numéricos</title>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #c8102e;
+  --red-light: #e8192e;
+  --red-pale: #fff0f2;
+  --red-border: #ffd6db;
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --surface2: #f4f4f5;
+  --border: #e4e4e7;
+  --text: #18181b;
+  --text-2: #52525b;
+  --text-3: #a1a1aa;
+  --green: #16a34a;
+  --green-pale: #f0fdf4;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+.container { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+
+/* Header */
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 20px 0;
+  margin-bottom: 28px;
+}
+
+.header-inner { display: flex; align-items: center; gap: 14px; }
+
+.logo-mark {
+  width: 36px; height: 36px;
+  background: var(--red);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.logo-text { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.logo-text span { color: var(--red); }
+.logo-sub { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--border);
+}
+
+.tab-btn {
+  padding: 10px 22px;
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.15s;
+}
+
+.tab-btn:hover { color: var(--text-2); }
+.tab-btn.active { color: var(--red); border-bottom-color: var(--red); font-weight: 600; }
+
+/* Panels */
+.method-panel { display: none; }
+.method-panel.active { display: block; }
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Cards */
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.card-title { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.card-desc { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+
+.badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  background: var(--red-pale);
+  color: var(--red);
+  border: 1px solid var(--red-border);
+}
+
+.card-body { padding: 18px 20px 20px; }
+
+/* Method formula */
+.method-formula {
+  background: var(--red-pale);
+  border: 1px solid var(--red-border);
+  border-radius: 7px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: var(--red);
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 2;
+}
+
+/* Formula preview display */
+.formula-display {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  border-bottom: none;
+  padding: 10px 14px;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.preview-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.preview-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text);
+  word-break: break-all;
+}
+
+/* Math keyboard */
+.math-keyboard {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-top: 1px solid #ececee;
+  padding: 8px 10px;
+}
+
+.keyboard-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.keyboard-row:last-child { margin-bottom: 0; }
+
+.kb-section {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 6px 0 4px;
+}
+.kb-section:first-child { margin-top: 0; }
+
+.key-btn {
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.1s;
+  line-height: 1.5;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.key-btn:hover { background: var(--red); color: white; border-color: var(--red); }
+.key-btn:active { transform: scale(0.95); }
+
+.key-fn {
+  background: var(--surface2);
+  color: var(--text-2);
+  font-size: 11px;
+}
+
+/* Input (below keyboard, connected) */
+.kbd-input-wrap input {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Form */
+.form-group { margin-bottom: 14px; }
+
+label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+input[type="text"], input[type="number"] {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(200,16,46,0.08);
+}
+
+input::placeholder { color: var(--text-3); font-size: 12px; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+input[type="checkbox"] { accent-color: var(--red); width: 15px; height: 15px; cursor: pointer; }
+.checkbox-label { font-size: 12px; color: var(--text-2); cursor: pointer; font-weight: 500; }
+
+.btn-calc {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  background: var(--red);
+  color: white;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-top: 6px;
+}
+
+.btn-calc:hover { background: var(--red-light); box-shadow: 0 4px 14px rgba(200,16,46,0.28); transform: translateY(-1px); }
+.btn-calc:active { transform: none; box-shadow: none; }
+
+/* Results */
+.results-header { display: flex; align-items: center; justify-content: space-between; }
+
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+.status-dot.active { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+.placeholder-state { text-align: center; padding: 72px 24px; color: var(--text-3); }
+.placeholder-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.25; color: var(--red); }
+.placeholder-text { font-size: 13px; line-height: 1.8; }
+
+.chart-wrapper {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 18px; }
+
+.stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+.stat-label { font-size: 10px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+.stat-value { font-size: 19px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+.section-title { font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; margin-top: 18px; }
+.section-title:first-child { margin-top: 0; }
+
+.table-wrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+thead tr { background: var(--surface2); }
+th { padding: 9px 12px; text-align: left; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-3); border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--surface); }
+
+.td-n { color: var(--text-3); }
+.td-x { color: #1d4ed8; }
+.td-k { color: #7c3aed; }
+.td-err { color: var(--red); }
+.td-root { color: var(--green); font-weight: 600; }
+
+.error-box {
+  background: var(--red-pale);
+  border: 1px solid var(--red-border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  color: var(--red);
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.loading { text-align: center; padding: 56px; color: var(--text-3); font-size: 12px; }
+.spinner { width: 26px; height: 26px; border: 2px solid var(--border); border-top-color: var(--red); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.root-highlight {
+  background: var(--green-pale);
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.root-label { font-size: 10px; font-weight: 700; color: #15803d; text-transform: uppercase; letter-spacing: 0.5px; }
+.root-value { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: var(--green); }
+
+@media (max-width: 920px) {
+  .panel-grid { grid-template-columns: 1fr; }
+  .container { padding: 0 16px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="logo-sub">Victor Isaias Castrejon Rodriguez - 23170003</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('euler', this)">Euler Mejorado (Heun)</button>
+    <button class="tab-btn" onclick="switchTab('rk', this)">Runge-Kutta RK4</button>
+    <button class="tab-btn" onclick="switchTab('nr', this)">Newton-Raphson</button>
+  </div>
+
+  <!-- ═══ EULER MEJORADO ═══ -->
+  <div id="panel-euler" class="method-panel active">
+    <div class="panel-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Euler Mejorado</div>
+        </div>
+        <div class="card-body">
+          <div class="method-formula">
+            k₁ = f(xₙ, yₙ)<br>
+            k₂ = f(xₙ+h, yₙ+h·k₁)<br>
+            yₙ₊₁ = yₙ + (h/2)·(k₁ + k₂)
+          </div>
+
+          <div class="form-group">
+            <label>Función f(x, y)</label>
+            <div class="formula-display">
+              <span class="preview-label">f(x,y) =</span>
+              <span class="preview-text" id="prev-e-f">x + y</span>
+            </div>
+            <div class="math-keyboard">
+              <div class="kb-section">Operadores</div>
+              <div class="keyboard-row">
+                <button class="key-btn" onclick="ins('e-f','+')">+</button>
+                <button class="key-btn" onclick="ins('e-f','-')">−</button>
+                <button class="key-btn" onclick="ins('e-f','*')">×</button>
+                <button class="key-btn" onclick="ins('e-f','/')">÷</button>
+                <button class="key-btn" onclick="ins('e-f','**')">xⁿ</button>
+                <button class="key-btn" onclick="ins('e-f','(')">(</button>
+                <button class="key-btn" onclick="ins('e-f',')')">)</button>
+              </div>
+              <div class="kb-section">Variables / Constantes</div>
+              <div class="keyboard-row">
+                <button class="key-btn" onclick="ins('e-f','x')">x</button>
+                <button class="key-btn" onclick="ins('e-f','y')">y</button>
+                <button class="key-btn" onclick="ins('e-f','pi')">π</button>
+                <button class="key-btn" onclick="ins('e-f','e')">e</button>
+              </div>
+              <div class="kb-section">Funciones</div>
+              <div class="keyboard-row">
+                <button class="key-btn key-fn" onclick="ins('e-f','sqrt(')">√x</button>
+                <button class="key-btn key-fn" onclick="ins('e-f','exp(')">eˣ</button>
+                <button class="key-btn key-fn" onclick="ins('e-f','log(')">ln(x)</button>
+                <button class="key-btn key-fn" onclick="ins('e-f','log10(')">log₁₀</button>
+                <button class="key-btn key-fn" onclick="ins('e-f','abs(')">|x|</button>
+              </div>
+              <div class="keyboard-row">
+                <button class="key-btn key-fn" onclick="ins('e-f','sin(')">sin</button>
+                <button class="key-btn key-fn" onclick="ins('e-f','cos(')">cos</button>
+                <button class="key-btn key-fn" onclick="ins('e-f','tan(')">tan</button>
+                <button class="key-btn key-fn" onclick="ins('e-f','asin(')">arcsin</button>
+                <button class="key-btn key-fn" onclick="ins('e-f','acos(')">arccos</button>
+                <button class="key-btn key-fn" onclick="ins('e-f','atan(')">arctan</button>
+              </div>
+            </div>
+            <div class="kbd-input-wrap">
+              <input type="text" id="e-f" value="x + y" oninput="uprev('e-f','prev-e-f')">
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="form-group"><label>x₀</label><input type="number" id="e-x0" value="0" step="any"></div>
+            <div class="form-group"><label>y₀</label><input type="number" id="e-y0" value="1" step="any"></div>
+            <div class="form-group"><label>Paso h</label><input type="number" id="e-h" value="0.1" step="any"></div>
+            <div class="form-group"><label>x final</label><input type="number" id="e-xf" value="1" step="any"></div>
+          </div>
+          
+          <div class="form-group" hidden>
+            <label>Solución exacta (opcional)</label>
+            <div class="formula-display">
+              <span class="preview-label">y(x) =</span>
+              <span class="preview-text" id="prev-e-exact" style="color:var(--text-3)">— vacío —</span>
+            </div>
+            <div class="math-keyboard">
+              <div class="keyboard-row">
+                <button class="key-btn" onclick="ins('e-exact','+')">+</button>
+                <button class="key-btn" onclick="ins('e-exact','-')">−</button>
+                <button class="key-btn" onclick="ins('e-exact','*')">×</button>
+                <button class="key-btn" onclick="ins('e-exact','/')">÷</button>
+                <button class="key-btn" onclick="ins('e-exact','**')">xⁿ</button>
+                <button class="key-btn" onclick="ins('e-exact','(')">(</button>
+                <button class="key-btn" onclick="ins('e-exact',')')">)</button>
+                <button class="key-btn" onclick="ins('e-exact','x')">x</button>
+                <button class="key-btn" onclick="ins('e-exact','pi')">π</button>
+                <button class="key-btn" onclick="ins('e-exact','e')">e</button>
+                <button class="key-btn key-fn" onclick="ins('e-exact','exp(')">eˣ</button>
+                <button class="key-btn key-fn" onclick="ins('e-exact','sqrt(')">√x</button>
+                <button class="key-btn key-fn" onclick="ins('e-exact','sin(')">sin</button>
+                <button class="key-btn key-fn" onclick="ins('e-exact','cos(')">cos</button>
+                <button class="key-btn key-fn" onclick="ins('e-exact','log(')">ln</button>
+              </div>
+            </div>
+            <div class="kbd-input-wrap">
+              <input type="text" id="e-exact" placeholder="ej: 2*exp(x) - x - 1" oninput="uprev('e-exact','prev-e-exact')">
+            </div>
+          </div>
+
+          <button class="btn-calc" onclick="calcEuler()">▶ Calcular</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="results-header">
+            <div class="card-title">Resultados</div>
+            <div class="status-dot" id="dot-euler"></div>
+          </div>
+        </div>
+        <div class="card-body" id="results-euler">
+          <div class="placeholder-state">
+            <div class="placeholder-icon">∫</div>
+            <div class="placeholder-text">Configura los parámetros y presiona <strong>Calcular</strong><br>para ver la solución numérica.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RUNGE-KUTTA ═══ -->
+  <div id="panel-rk" class="method-panel">
+    <div class="panel-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Runge-Kutta </div>
+        </div>
+        <div class="card-body">
+          <div class="method-formula">
+            k₁=f(xₙ,yₙ) &nbsp;&nbsp; k₂=f(xₙ+h/2, yₙ+k₁h/2)<br>
+            k₃=f(xₙ+h/2, yₙ+k₂h/2) &nbsp;&nbsp; k₄=f(xₙ+h, yₙ+k₃h)<br>
+            yₙ₊₁ = yₙ + (h/6)·(k₁ + 2k₂ + 2k₃ + k₄)
+          </div>
+
+          <div class="form-group">
+            <label>Función f(x, y)</label>
+            <div class="formula-display">
+              <span class="preview-label">f(x,y) =</span>
+              <span class="preview-text" id="prev-rk-f">x + y</span>
+            </div>
+            <div class="math-keyboard">
+              <div class="keyboard-row">
+                <button class="key-btn" onclick="ins('rk-f','+')">+</button>
+                <button class="key-btn" onclick="ins('rk-f','-')">−</button>
+                <button class="key-btn" onclick="ins('rk-f','*')">×</button>
+                <button class="key-btn" onclick="ins('rk-f','/')">÷</button>
+                <button class="key-btn" onclick="ins('rk-f','**')">xⁿ</button>
+                <button class="key-btn" onclick="ins('rk-f','(')">(</button>
+                <button class="key-btn" onclick="ins('rk-f',')')">)</button>
+                <button class="key-btn" onclick="ins('rk-f','x')">x</button>
+                <button class="key-btn" onclick="ins('rk-f','y')">y</button>
+                <button class="key-btn" onclick="ins('rk-f','pi')">π</button>
+                <button class="key-btn" onclick="ins('rk-f','e')">e</button>
+              </div>
+              <div class="keyboard-row">
+                <button class="key-btn key-fn" onclick="ins('rk-f','sqrt(')">√x</button>
+                <button class="key-btn key-fn" onclick="ins('rk-f','exp(')">eˣ</button>
+                <button class="key-btn key-fn" onclick="ins('rk-f','log(')">ln(x)</button>
+                <button class="key-btn key-fn" onclick="ins('rk-f','log10(')">log₁₀</button>
+                <button class="key-btn key-fn" onclick="ins('rk-f','abs(')">|x|</button>
+                <button class="key-btn key-fn" onclick="ins('rk-f','sin(')">sin</button>
+                <button class="key-btn key-fn" onclick="ins('rk-f','cos(')">cos</button>
+                <button class="key-btn key-fn" onclick="ins('rk-f','tan(')">tan</button>
+                <button class="key-btn key-fn" onclick="ins('rk-f','asin(')">arcsin</button>
+                <button class="key-btn key-fn" onclick="ins('rk-f','acos(')">arccos</button>
+                <button class="key-btn key-fn" onclick="ins('rk-f','atan(')">arctan</button>
+              </div>
+            </div>
+            <div class="kbd-input-wrap">
+              <input type="text" id="rk-f" value="x + y" oninput="uprev('rk-f','prev-rk-f')">
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="form-group"><label>x₀</label><input type="number" id="rk-x0" value="0" step="any"></div>
+            <div class="form-group"><label>y₀</label><input type="number" id="rk-y0" value="1" step="any"></div>
+            <div class="form-group"><label>Paso h</label><input type="number" id="rk-h" value="0.1" step="any"></div>
+            <div class="form-group"><label>x final</label><input type="number" id="rk-xf" value="1" step="any"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Solución exacta (opcional)</label>
+            <div class="formula-display">
+              <span class="preview-label">y(x) =</span>
+              <span class="preview-text" id="prev-rk-exact" style="color:var(--text-3)">— vacío —</span>
+            </div>
+            <div class="math-keyboard">
+              <div class="keyboard-row">
+                <button class="key-btn" onclick="ins('rk-exact','+')">+</button>
+                <button class="key-btn" onclick="ins('rk-exact','-')">−</button>
+                <button class="key-btn" onclick="ins('rk-exact','*')">×</button>
+                <button class="key-btn" onclick="ins('rk-exact','/')">÷</button>
+                <button class="key-btn" onclick="ins('rk-exact','**')">xⁿ</button>
+                <button class="key-btn" onclick="ins('rk-exact','(')">(</button>
+                <button class="key-btn" onclick="ins('rk-exact',')')">)</button>
+                <button class="key-btn" onclick="ins('rk-exact','x')">x</button>
+                <button class="key-btn" onclick="ins('rk-exact','pi')">π</button>
+                <button class="key-btn" onclick="ins('rk-exact','e')">e</button>
+                <button class="key-btn key-fn" onclick="ins('rk-exact','exp(')">eˣ</button>
+                <button class="key-btn key-fn" onclick="ins('rk-exact','sqrt(')">√x</button>
+                <button class="key-btn key-fn" onclick="ins('rk-exact','sin(')">sin</button>
+                <button class="key-btn key-fn" onclick="ins('rk-exact','cos(')">cos</button>
+                <button class="key-btn key-fn" onclick="ins('rk-exact','log(')">ln</button>
+              </div>
+            </div>
+            <div class="kbd-input-wrap">
+              <input type="text" id="rk-exact" placeholder="ej: 2*exp(x) - x - 1" oninput="uprev('rk-exact','prev-rk-exact')">
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="rk-euler-cmp">
+            <label class="checkbox-label" for="rk-euler-cmp">Comparar con Euler Mejorado en el gráfico</label>
+          </div>
+
+          <button class="btn-calc" onclick="calcRK()">▶ Calcular</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="results-header">
+            <div class="card-title">Resultados</div>
+            <div class="status-dot" id="dot-rk"></div>
+          </div>
+        </div>
+        <div class="card-body" id="results-rk">
+          <div class="placeholder-state">
+            <div class="placeholder-icon">∑</div>
+            <div class="placeholder-text">Configura los parámetros y presiona <strong>Calcular</strong><br>para ver la solución RK4.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ NEWTON-RAPHSON ═══ -->
+  <div id="panel-nr" class="method-panel">
+    <div class="panel-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Newton-Raphson</div>
+        </div>
+        <div class="card-body">
+          <div class="method-formula">
+            xₙ₊₁ = xₙ − f(xₙ) / f'(xₙ)<br>
+            hasta |xₙ₊₁ − xₙ| &lt; tolerancia
+          </div>
+
+          <!-- f(x) -->
+          <div class="form-group">
+            <label>Función f(x)</label>
+            <div class="formula-display">
+              <span class="preview-label">f(x) =</span>
+              <span class="preview-text" id="prev-nr-f">x³ − x − 2</span>
+            </div>
+            <div class="math-keyboard">
+              <div class="kb-section">Operadores</div>
+              <div class="keyboard-row">
+                <button class="key-btn" onclick="ins('nr-f','+')">+</button>
+                <button class="key-btn" onclick="ins('nr-f','-')">−</button>
+                <button class="key-btn" onclick="ins('nr-f','*')">×</button>
+                <button class="key-btn" onclick="ins('nr-f','/')">÷</button>
+                <button class="key-btn" onclick="ins('nr-f','**')">xⁿ</button>
+                <button class="key-btn" onclick="ins('nr-f','(')">(</button>
+                <button class="key-btn" onclick="ins('nr-f',')')">)</button>
+                <button class="key-btn" onclick="ins('nr-f','x')">x</button>
+                <button class="key-btn" onclick="ins('nr-f','pi')">π</button>
+                <button class="key-btn" onclick="ins('nr-f','e')">e</button>
+              </div>
+              <div class="kb-section">Funciones</div>
+              <div class="keyboard-row">
+                <button class="key-btn key-fn" onclick="ins('nr-f','sqrt(')">√x</button>
+                <button class="key-btn key-fn" onclick="ins('nr-f','exp(')">eˣ</button>
+                <button class="key-btn key-fn" onclick="ins('nr-f','log(')">ln(x)</button>
+                <button class="key-btn key-fn" onclick="ins('nr-f','log10(')">log₁₀</button>
+                <button class="key-btn key-fn" onclick="ins('nr-f','abs(')">|x|</button>
+                <button class="key-btn key-fn" onclick="ins('nr-f','sin(')">sin</button>
+                <button class="key-btn key-fn" onclick="ins('nr-f','cos(')">cos</button>
+                <button class="key-btn key-fn" onclick="ins('nr-f','tan(')">tan</button>
+                <button class="key-btn key-fn" onclick="ins('nr-f','asin(')">arcsin</button>
+                <button class="key-btn key-fn" onclick="ins('nr-f','acos(')">arccos</button>
+                <button class="key-btn key-fn" onclick="ins('nr-f','atan(')">arctan</button>
+              </div>
+            </div>
+            <div class="kbd-input-wrap">
+              <input type="text" id="nr-f" value="x**3 - x - 2" oninput="uprev('nr-f','prev-nr-f')">
+            </div>
+          </div>
+
+          <!-- f'(x) -->
+          <div class="form-group">
+            <label>Derivada f'(x)</label>
+            <div class="formula-display">
+              <span class="preview-label">f'(x) =</span>
+              <span class="preview-text" id="prev-nr-df">3x² − 1</span>
+            </div>
+            <div class="math-keyboard">
+              <div class="keyboard-row">
+                <button class="key-btn" onclick="ins('nr-df','+')">+</button>
+                <button class="key-btn" onclick="ins('nr-df','-')">−</button>
+                <button class="key-btn" onclick="ins('nr-df','*')">×</button>
+                <button class="key-btn" onclick="ins('nr-df','/')">÷</button>
+                <button class="key-btn" onclick="ins('nr-df','**')">xⁿ</button>
+                <button class="key-btn" onclick="ins('nr-df','(')">(</button>
+                <button class="key-btn" onclick="ins('nr-df',')')">)</button>
+                <button class="key-btn" onclick="ins('nr-df','x')">x</button>
+                <button class="key-btn" onclick="ins('nr-df','pi')">π</button>
+                <button class="key-btn" onclick="ins('nr-df','e')">e</button>
+                <button class="key-btn key-fn" onclick="ins('nr-df','sqrt(')">√x</button>
+                <button class="key-btn key-fn" onclick="ins('nr-df','exp(')">eˣ</button>
+                <button class="key-btn key-fn" onclick="ins('nr-df','log(')">ln</button>
+                <button class="key-btn key-fn" onclick="ins('nr-df','sin(')">sin</button>
+                <button class="key-btn key-fn" onclick="ins('nr-df','cos(')">cos</button>
+                <button class="key-btn key-fn" onclick="ins('nr-df','tan(')">tan</button>
+              </div>
+            </div>
+            <div class="kbd-input-wrap">
+              <input type="text" id="nr-df" value="3*x**2 - 1" oninput="uprev('nr-df','prev-nr-df')">
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="form-group"><label>x₀ inicial</label><input type="number" id="nr-x0" value="1.5" step="any"></div>
+            <div class="form-group"><label>Tolerancia</label><input type="text" id="nr-tol" value="1e-6"></div>
+          </div>
+          <div class="form-group"><label>Máx. iteraciones</label><input type="number" id="nr-maxiter" value="50" min="1" max="200"></div>
+
+          <button class="btn-calc" onclick="calcNR()">▶ Calcular</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="results-header">
+            <div class="card-title">Resultados</div>
+            <div class="status-dot" id="dot-nr"></div>
+          </div>
+        </div>
+        <div class="card-body" id="results-nr">
+          <div class="placeholder-state">
+            <div class="placeholder-icon">√</div>
+            <div class="placeholder-text">Ingresa la función y el punto inicial<br>para encontrar la <strong>raíz</strong>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ── Tab ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.method-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Keyboard insert ──
+function ins(inputId, text) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  const s = el.selectionStart, e = el.selectionEnd;
+  el.value = el.value.slice(0, s) + text + el.value.slice(e);
+  el.setSelectionRange(s + text.length, s + text.length);
+  el.focus();
+  el.dispatchEvent(new Event('input'));
+}
+
+// ── Pretty preview ──
+function prettyPrint(expr) {
+  if (!expr.trim()) return null;
+  return expr
+    .replace(/\*\*/g, '^')
+    .replace(/\*/g, '·')
+    .replace(/sqrt\(/g, '√(')
+    .replace(/\bexp\(/g, 'e^(')
+    .replace(/\blog10\(/g, 'log₁₀(')
+    .replace(/\blog\(/g, 'ln(')
+    .replace(/\babs\(/g, '|')
+    .replace(/\basin\(/g, 'arcsin(')
+    .replace(/\bacos\(/g, 'arccos(')
+    .replace(/\batan\(/g, 'arctan(')
+    .replace(/\bpi\b/g, 'π');
+}
+
+function uprev(inputId, previewId) {
+  const val = document.getElementById(inputId).value;
+  const el = document.getElementById(previewId);
+  if (!el) return;
+  const pretty = prettyPrint(val);
+  if (!pretty) {
+    el.textContent = '— vacío —';
+    el.style.color = 'var(--text-3)';
+  } else {
+    el.textContent = pretty;
+    el.style.color = 'var(--text)';
+  }
+}
+
+// Init previews
+window.addEventListener('load', () => {
+  ['e-f','rk-f','nr-f','nr-df'].forEach(id => {
+    const previewId = 'prev-' + id.replace('-','_').replace('-','-').replace('_','-');
+    const mapped = { 'e-f':'prev-e-f', 'rk-f':'prev-rk-f', 'nr-f':'prev-nr-f', 'nr-df':'prev-nr-df' };
+    uprev(id, mapped[id]);
+  });
+});
+
+// ── Helpers ──
+function setLoading(id) {
+  document.getElementById(id).innerHTML = `<div class="loading"><div class="spinner"></div>Calculando...</div>`;
+}
+
+function setError(id, msg, dotId) {
+  document.getElementById(id).innerHTML = `<div class="error-box">⚠ ${msg}</div>`;
+  document.getElementById(dotId).classList.remove('active');
+}
+
+const plotLayout = (title, xLabel='x', yLabel='y') => ({
+  title: { text: title, font: { color: '#18181b', family: 'Inter', size: 14 } },
+  paper_bgcolor: '#fafafa', plot_bgcolor: '#fafafa',
+  font: { color: '#52525b', family: 'Inter', size: 11 },
+  xaxis: { title: xLabel, gridcolor: '#e4e4e7', zerolinecolor: '#a1a1aa' },
+  yaxis: { title: yLabel, gridcolor: '#e4e4e7', zerolinecolor: '#a1a1aa' },
+  legend: { bgcolor: 'rgba(255,255,255,0.9)', font: { color: '#52525b' } },
+  margin: { t: 48, l: 55, r: 20, b: 50 },
+  hovermode: 'x unified'
+});
+
+const pCfg = { displayModeBar: false, responsive: true };
+
+// ═══ EULER ═══
+async function calcEuler() {
+  setLoading('results-euler');
+  const body = { f:document.getElementById('e-f').value, x0:document.getElementById('e-x0').value, y0:document.getElementById('e-y0').value, h:document.getElementById('e-h').value, xf:document.getElementById('e-xf').value, exact:document.getElementById('e-exact').value };
+  try {
+    const d = await (await fetch('/euler', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+    if (!d.success) { setError('results-euler', d.error, 'dot-euler'); return; }
+    renderEuler(d); document.getElementById('dot-euler').classList.add('active');
+  } catch(e) { setError('results-euler', e.message, 'dot-euler'); }
+}
+
+function renderEuler({ xs, ys, table, exact_ys }) {
+  const traces = [{ x:xs, y:ys, mode:'lines+markers', name:'Euler Mejorado', line:{color:'#c8102e',width:2.5}, marker:{color:'#c8102e',size:6} }];
+  if (exact_ys?.filter(v=>v!==null).length) traces.push({ x:xs, y:exact_ys, mode:'lines', name:'Solución Exacta', line:{color:'#16a34a',width:2,dash:'dot'} });
+
+  let h = `<div class="chart-wrapper"><div id="chart-euler"></div></div>`;
+  h += `<div class="stats-row">
+    <div class="stat-box"><div class="stat-label">Pasos</div><div class="stat-value" style="color:var(--red)">${table.length-1}</div></div>
+    <div class="stat-box"><div class="stat-label">y(x₀)</div><div class="stat-value">${ys[0].toFixed(6)}</div></div>
+    <div class="stat-box"><div class="stat-label">y(xf)</div><div class="stat-value">${ys[ys.length-1].toFixed(6)}</div></div>
+  </div>`;
+  h += `<div class="section-title">Tabla de iteraciones</div><div class="table-wrapper"><table><thead><tr><th>n</th><th>xₙ</th><th>yₙ</th><th>k₁</th><th>k₂</th>${exact_ys?'<th>y exacto</th><th>error</th>':''}</tr></thead><tbody>`;
+  table.forEach(r => {
+    const ex = exact_ys?.[r.n] ?? null, err = ex!==null ? Math.abs(ex-r.y) : null;
+    h += `<tr><td class="td-n">${r.n}</td><td class="td-x">${r.x}</td><td>${r.y}</td><td class="td-k">${r.k1??'—'}</td><td class="td-k">${r.k2??'—'}</td>${exact_ys?`<td class="td-root">${ex!==null?ex.toFixed(8):'—'}</td><td class="td-err">${err!==null?err.toExponential(3):'—'}</td>`:''}</tr>`;
+  });
+  h += `</tbody></table></div>`;
+  document.getElementById('results-euler').innerHTML = h;
+  Plotly.newPlot('chart-euler', traces, plotLayout('Euler Mejorado — Solución'), pCfg);
+}
+
+// ═══ RK4 ═══
+async function calcRK() {
+  setLoading('results-rk');
+  const body = { f:document.getElementById('rk-f').value, x0:document.getElementById('rk-x0').value, y0:document.getElementById('rk-y0').value, h:document.getElementById('rk-h').value, xf:document.getElementById('rk-xf').value, exact:document.getElementById('rk-exact').value, compare_euler:document.getElementById('rk-euler-cmp').checked };
+  try {
+    const d = await (await fetch('/runge_kutta', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+    if (!d.success) { setError('results-rk', d.error, 'dot-rk'); return; }
+    renderRK(d); document.getElementById('dot-rk').classList.add('active');
+  } catch(e) { setError('results-rk', e.message, 'dot-rk'); }
+}
+
+function renderRK({ xs, ys, table, exact_ys, euler_ys }) {
+  const traces = [{ x:xs, y:ys, mode:'lines+markers', name:'RK4', line:{color:'#c8102e',width:2.5}, marker:{color:'#c8102e',size:6} }];
+  if (euler_ys) traces.push({ x:xs, y:euler_ys, mode:'lines+markers', name:'Euler Mejorado', line:{color:'#7c3aed',width:2,dash:'dash'}, marker:{color:'#7c3aed',size:5} });
+  if (exact_ys?.filter(v=>v!==null).length) traces.push({ x:xs, y:exact_ys, mode:'lines', name:'Exacta', line:{color:'#16a34a',width:2,dash:'dot'} });
+
+  let h = `<div class="chart-wrapper"><div id="chart-rk"></div></div>`;
+  h += `<div class="stats-row">
+    <div class="stat-box"><div class="stat-label">Pasos</div><div class="stat-value" style="color:var(--red)">${table.length-1}</div></div>
+    <div class="stat-box"><div class="stat-label">y(x₀)</div><div class="stat-value">${ys[0].toFixed(6)}</div></div>
+    <div class="stat-box"><div class="stat-label">y(xf)</div><div class="stat-value">${ys[ys.length-1].toFixed(6)}</div></div>
+  </div>`;
+  h += `<div class="section-title">Tabla de iteraciones</div><div class="table-wrapper"><table><thead><tr><th>n</th><th>xₙ</th><th>yₙ</th><th>k₁</th><th>k₂</th><th>k₃</th><th>k₄</th>${exact_ys?'<th>exacta</th><th>error</th>':''}</tr></thead><tbody>`;
+  table.forEach(r => {
+    const ex = exact_ys?.[r.n] ?? null, err = ex!==null ? Math.abs(ex-r.y) : null;
+    h += `<tr><td class="td-n">${r.n}</td><td class="td-x">${r.x}</td><td>${r.y}</td><td class="td-k">${r.k1??'—'}</td><td class="td-k">${r.k2??'—'}</td><td class="td-k">${r.k3??'—'}</td><td class="td-k">${r.k4??'—'}</td>${exact_ys?`<td class="td-root">${ex!==null?ex.toFixed(8):'—'}</td><td class="td-err">${err!==null?err.toExponential(3):'—'}</td>`:''}</tr>`;
+  });
+  h += `</tbody></table></div>`;
+  document.getElementById('results-rk').innerHTML = h;
+  Plotly.newPlot('chart-rk', traces, plotLayout('Runge-Kutta RK4 — Solución'), pCfg);
+}
+
+// ═══ NR ═══
+async function calcNR() {
+  setLoading('results-nr');
+  const body = { f:document.getElementById('nr-f').value, df:document.getElementById('nr-df').value, x0:document.getElementById('nr-x0').value, tol:document.getElementById('nr-tol').value, max_iter:document.getElementById('nr-maxiter').value };
+  try {
+    const d = await (await fetch('/newton_raphson', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+    if (!d.success) { setError('results-nr', d.error, 'dot-nr'); return; }
+    renderNR(d); document.getElementById('dot-nr').classList.add('active');
+  } catch(e) { setError('results-nr', e.message, 'dot-nr'); }
+}
+
+function renderNR({ root, iterations, table, tangent_lines, plot_xs, plot_ys, x0 }) {
+  const traces = [];
+  traces.push({ x:plot_xs, y:plot_ys, mode:'lines', name:'f(x)', line:{color:'#c8102e',width:2.5} });
+  traces.push({ x:[plot_xs[0],plot_xs.at(-1)], y:[0,0], mode:'lines', showlegend:false, line:{color:'#a1a1aa',width:1,dash:'dot'} });
+
+  const tc = ['#7c3aed','#1d4ed8','#0891b2','#d97706'];
+  tangent_lines.slice(0,4).forEach((t,i) => {
+    const dx = plot_xs.at(-1)-plot_xs[0], x1=t.x-dx*0.2, x2=t.x+dx*0.2;
+    traces.push({ x:[x1,x2], y:[t.fx+t.dfx*(x1-t.x), t.fx+t.dfx*(x2-t.x)], mode:'lines', name:`Tangente ${i+1}`, line:{color:tc[i],width:1.2,dash:'dash'} });
+  });
+
+  traces.push({ x:table.map(r=>r.x), y:table.map(r=>r.fx), mode:'markers', name:'Iteraciones', marker:{color:'#c8102e',size:8,symbol:'circle-open',line:{width:2}} });
+  traces.push({ x:[x0], y:[table[0].fx], mode:'markers', name:'x₀', marker:{color:'#7c3aed',size:12,symbol:'star'} });
+  traces.push({ x:[root], y:[0], mode:'markers', name:`Raíz ≈ ${root.toFixed(6)}`, marker:{color:'#16a34a',size:14,symbol:'diamond'} });
+
+  let h = `<div class="root-highlight">
+    <div><div class="root-label">Raíz encontrada</div><div class="root-value">${root.toFixed(10)}</div></div>
+    <div style="text-align:right"><div class="root-label">Iteraciones</div><div class="stat-value" style="color:var(--red);font-size:22px">${iterations}</div></div>
+  </div>`;
+  h += `<div class="chart-wrapper"><div id="chart-nr"></div></div>`;
+  h += `<div class="section-title">Tabla de iteraciones</div><div class="table-wrapper"><table><thead><tr><th>iter</th><th>xₙ</th><th>f(xₙ)</th><th>f'(xₙ)</th><th>xₙ₊₁</th><th>error</th></tr></thead><tbody>`;
+  table.forEach(r => {
+    h += `<tr><td class="td-n">${r.n+1}</td><td class="td-x">${r.x.toFixed(8)}</td><td>${r.fx.toExponential(5)}</td><td class="td-k">${r.dfx.toFixed(6)}</td><td class="td-root">${r.x_new.toFixed(8)}</td><td class="td-err">${r.error.toExponential(3)}</td></tr>`;
+  });
+  h += `</tbody></table></div>`;
+  document.getElementById('results-nr').innerHTML = h;
+  Plotly.newPlot('chart-nr', traces, plotLayout('Newton-Raphson — Convergencia','x','f(x)'), pCfg);
+}
+</script>
+</body>
+</html>

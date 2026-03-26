@@ -8,21 +8,26 @@ app = Flask(__name__)
 def preprocess_expr(expr):
     """
     Pre-process expression to handle common math notation:
+    - Caret power notation: x^2 -> x**2
     - Implicit multiplication: 2x -> 2*x, y(1-y) -> y*(1-y), 2(x+1) -> 2*(x+1)
-    - Fixes e constant collision: standalone 'e' as Euler's number
     """
     import re
 
-    # Replace implicit multiplication patterns:
-    # number followed by variable/function: 2x, 3y, 2sin, 2(
-    expr = re.sub(r'(\d)([a-df-wyzA-Z(])', r'\1*\2', expr)
-    # variable/closing paren followed by variable/opening paren: x(, y(, )(
-    # but NOT function names like sin( cos( etc.
-    # Pattern: a single known variable (x or y) followed by (
+    # Step 1: convert ^ to ** (caret = exponentiation)
+    expr = expr.replace('^', '**')
+
+    # Step 2: implicit multiplication — digit followed by letter/paren
+    expr = re.sub(r'(\d)\s*([a-zA-Z(])', r'\1*\2', expr)
+
+    # Step 3: variable (x or y) followed by opening paren
     expr = re.sub(r'\b([xy])\s*\(', r'\1*(', expr)
-    # closing paren followed by opening paren or variable
+
+    # Step 4: closing paren followed by opening paren or variable
     expr = re.sub(r'\)\s*\(', r')*(', expr)
     expr = re.sub(r'\)\s*([xy])', r')*\1', expr)
+
+    # Step 5: clean up accidental triple-star
+    expr = re.sub(r'\*{3,}', '**', expr)
 
     return expr
 
